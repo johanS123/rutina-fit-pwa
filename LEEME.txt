@@ -1,0 +1,9 @@
+PWA Rutina tren superior
+
+Probar en el PC:   python -m http.server 8080   (dentro de esta carpeta) y abrir http://localhost:8080
+Publicar:          subir TODOS los archivos a un hosting con HTTPS (GitHub Pages, Netlify, IIS, etc.).
+                   web.config solo se usa en IIS.
+Instalar Android:  abrir la URL en Chrome > menu > Instalar app / Agregar a pantalla principal.
+Instalar iPhone:   abrir la URL en Safari > Compartir > Agregar a inicio.
+Actualizar:        al cambiar archivos, cambiar la version CACHE en sw.js; la nueva version
+                   se activa al cerrar la app del todo y volver a abrirla.
