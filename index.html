@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rutina tren superior 3 días</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#c8382c"><meta name="claude:search" content="Aplicación de entrenamiento de tren superior de 20 minutos, con tres días y tres niveles. Cada día usa solo barra o solo mancuernas, con cronómetro guiado, descansos, animaciones e instrucciones de cada ejercicio."><style>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rutina tren superior</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#c8382c"><meta name="claude:search" content="Aplicación de entrenamiento de tren superior con barra o mancuernas. Permite elegir cada semana la duración y los días, guía la sesión con cronómetro y estiramientos, y lleva estadísticas de los días cumplidos."><style>
 :root{--bg:#f1f1ec;--fg:#232a36;--card:#fff;--ac:#c8382c;--ok:#23734d}
 @media(prefers-color-scheme:dark){:root{--bg:#171a20;--fg:#e8e8e3;--card:#232833;--ac:#ff7a6e;--ok:#6fd3a3}}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}main{max-width:520px;margin:auto;padding:12px}
@@ -10,32 +10,54 @@ progress{width:100%;height:10px;accent-color:var(--ac)}
 #gif{display:block;width:100%;max-height:46vh;object-fit:contain;background:#fafaf7;border-radius:12px}
 h2{font-size:1.2rem;margin:10px 0 2px}h3{margin:18px 0 4px}p{margin:4px 0}
 details{margin-top:8px;background:var(--card);border-radius:10px;padding:8px 12px}summary{font-weight:600;padding:4px 0}details img{width:100%;border-radius:8px;background:#fafaf7}
-.box{background:var(--card);border-left:5px solid var(--ac);border-radius:8px;padding:8px 12px;margin:10px 0}dt{font-weight:700;margin-top:8px}dd{margin:0}</style></head><body><main>
-<nav id="levels"></nav><p id="info"></p><nav id="days"></nav><div class="box" id="tools"></div>
-<div class="clock"><div id="phase"></div><div id="left">0:00</div><div id="total"></div><progress id="bar" max="1200" value="0"></progress></div>
+.box{background:var(--card);border-left:5px solid var(--ac);border-radius:8px;padding:8px 12px;margin:10px 0}dt{font-weight:700;margin-top:8px}dd{margin:0}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{flex:1 0 40px;padding:10px 2px}
+select{font:600 16px system-ui,sans-serif;padding:8px;border-radius:8px;background:var(--bg);color:var(--fg);border:1px solid var(--ac)}
+#save{width:100%;background:var(--ac);color:#fff;margin-top:8px}#edit{margin-top:6px;width:100%;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:6px 2px;border-bottom:1px solid #8884}
+.week{display:flex;align-items:center;gap:8px;font-size:.85rem}.week i{display:block;height:12px;background:var(--ac);border-radius:6px}[hidden]{display:none!important}</style></head><body><main>
+<nav id="tabs"><button id="t1">Entrenar</button><button id="t2">Estadísticas</button></nav>
+<section id="train">
+<div class="box"><b id="planTitle"></b>
+<div id="form"><p>Minutos por sesión: <select id="mins"></select></p><p>Días de ejercicio:</p><div class="chips" id="week"></div><p id="warn"></p><button id="save">Guardar plan de la semana</button></div>
+<button id="edit">Cambiar plan</button></div>
+<nav id="levels"></nav><p id="info"></p><p id="today"></p><div class="chips" id="days"></div><div class="box" id="tools"></div>
+<div class="clock"><div id="phase"></div><div id="left">0:00</div><div id="total"></div><progress id="bar" max="1" value="0"></progress></div>
 <div class="ctl"><button id="prev">Anterior</button><button id="go">Iniciar</button><button id="next">Saltar</button><button id="reset">Reiniciar</button></div>
 <h2 id="name"></h2><p><b id="dose"></b></p><p id="load"></p><img id="gif" alt=""><p id="after"></p><dl id="how"></dl>
-<h3>Ejercicios del día</h3><div id="list"></div>
+<h3>Ejercicios del día</h3><div id="list"></div><h3>Estiramientos sugeridos al terminar</h3><div id="stretch"></div>
+</section>
+<section id="stats" hidden></section>
 </main><script>
-const D={"ex": {"remo": {"n": "Remo inclinado", "pos": "De pie, pies al ancho de la cadera. Agarra la barra con las palmas hacia ti, manos un poco más abiertas que los hombros. Flexiona algo las rodillas y lleva la cadera atrás hasta que el torso quede cerca de 45°.", "mov": "Tira de la barra hacia el ombligo llevando los codos atrás. Junta las escápulas 1 segundo y baja en 2–3 segundos hasta estirar los brazos.", "res": "Suelta el aire al subir la barra y toma aire al bajar.", "mal": "Redondear la espalda o impulsarte levantando el torso."}, "press": {"n": "Press militar", "pos": "De pie, pies al ancho de la cadera. Barra apoyada a la altura de las clavículas, manos un poco más abiertas que los hombros, codos ligeramente por delante de la barra.", "mov": "Empuja en línea recta por delante de la cara: echa la cabeza un poco atrás para dejarla pasar y vuelve al frente. Termina con la barra sobre los hombros y baja despacio a las clavículas.", "res": "Toma aire abajo, aprieta el abdomen y suelta al pasar la frente.", "mal": "Arquear la zona lumbar o ayudarte con las piernas."}, "cerrado": {"n": "Press cerrado en suelo", "pos": "Acostado boca arriba, rodillas flexionadas y pies apoyados. Manos al ancho de los hombros. Para colocar la barra, apóyala en la cadera y ruédala hasta el pecho.", "mov": "Empuja hasta estirar los brazos. Baja en 2–3 segundos con los codos cerca del tronco, hasta que los brazos toquen el suelo, y vuelve a subir.", "res": "Toma aire al bajar y suéltalo al empujar.", "mal": "Juntar demasiado las manos (carga las muñecas) o rebotar los codos."}, "curl": {"n": "Curl de bíceps", "pos": "De pie, barra con las palmas hacia delante, manos al ancho de los hombros, codos pegados a los costados.", "mov": "Sube la barra doblando solo los codos, sin llevarlos adelante. Aprieta arriba 1 segundo y baja en 3 segundos hasta casi estirar.", "res": "Suelta el aire al subir.", "mal": "Balancear el tronco o doblar las muñecas."}, "inverso": {"n": "Curl inverso", "pos": "De pie, barra con las palmas hacia ti (hacia abajo al subir), manos al ancho de los hombros, codos a los costados.", "mov": "Sube doblando los codos con las muñecas rectas, en línea con el antebrazo. Baja despacio. Se siente en la parte de arriba del antebrazo.", "res": "Suelta el aire al subir.", "mal": "Dejar caer las muñecas. Si molesta, quita peso."}, "deadbug": {"n": "Dead bug", "pos": "Boca arriba, brazos estirados hacia el techo, caderas y rodillas a 90°. Pega la zona lumbar al suelo.", "mov": "Baja despacio un brazo hacia atrás y la pierna contraria hacia delante, sin tocar el suelo. Vuelve al centro y cambia de lado.", "res": "Suelta todo el aire mientras extiendes.", "mal": "Despegar la zona lumbar; si pasa, baja menos la pierna."}, "remodb": {"n": "Remo con mancuernas", "pos": "Rodillas algo flexionadas, cadera atrás, torso cerca de 45°, una mancuerna en cada mano con las palmas enfrentadas.", "mov": "Lleva las mancuernas hacia la cadera, con los codos pegados al cuerpo. Pausa 1 segundo y baja en 2–3 segundos.", "res": "Suelta el aire al tirar.", "mal": "Redondear la espalda o subir los hombros hacia las orejas."}, "floorpress": {"n": "Press en suelo", "pos": "Acostado, rodillas flexionadas. Para empezar, apoya las mancuernas en los muslos y recuéstate con ellas. Codos en el suelo, a unos 45° del tronco.", "mov": "Empuja hasta estirar los brazos sin chocar las mancuernas. Baja en 2–3 segundos hasta que el brazo toque el suelo.", "res": "Toma aire al bajar y suéltalo al empujar.", "mal": "Abrir los codos en cruz o golpearlos contra el suelo."}, "supinacion": {"n": "Curl con supinación", "pos": "De pie, mancuernas a los lados con las palmas mirando al cuerpo.", "mov": "Sube doblando los codos y gira las palmas hacia arriba durante la primera mitad. Aprieta arriba y baja despacio deshaciendo el giro.", "res": "Suelta el aire al subir.", "mal": "Separar los codos del cuerpo o balancearte."}, "martillo": {"n": "Curl martillo", "pos": "De pie, mancuernas a los lados, palmas enfrentadas, codos pegados al cuerpo.", "mov": "Sube sin girar las muñecas, como sosteniendo dos martillos. Baja en 3 segundos hasta casi estirar.", "res": "Suelta el aire al subir.", "mal": "Mover los codos hacia delante o usar impulso."}, "lateral": {"n": "Elevaciones laterales", "pos": "De pie, mancuernas a los lados, codos apenas flexionados, tronco firme.", "mov": "Sube los brazos hacia los lados hasta la altura de los hombros, guiando con los codos. Baja en 2–3 segundos.", "res": "Suelta el aire al subir.", "mal": "Pasar de la altura del hombro, encoger el cuello o lanzar el peso."}, "twist": {"n": "Giro ruso", "pos": "Sentado, rodillas flexionadas y talones en el suelo. Inclina el tronco atrás con la espalda recta y sostén una mancuerna con las dos manos frente al pecho.", "mov": "Gira el pecho hacia un lado llevando la mancuerna junto a la cadera, pasa por el centro y gira al otro. Cada lado cuenta como una repetición de ese lado.", "res": "Suelta el aire en cada giro y no lo retengas.", "mal": "Encorvar la espalda o mover solo los brazos."}, "supino": {"n": "Remo supino", "pos": "Como el remo inclinado, pero con las palmas hacia delante y las manos al ancho de los hombros.", "mov": "Tira hacia el ombligo con los codos pegados al cuerpo. Pausa 1 segundo y baja despacio.", "res": "Suelta el aire al tirar.", "mal": "Redondear la espalda. Si molestan las muñecas, abre un poco el agarre."}, "veintiuno": {"n": "Curl por tramos", "pos": "De pie, como el curl de bíceps, con los codos a los costados.", "mov": "Haz primero repeticiones desde abajo hasta la mitad, luego desde la mitad hasta arriba y al final completas, sin soltar la barra.", "res": "Respira en cada repetición, sin retener el aire.", "mal": "Balancearte al final por cansancio; si pasa, para ahí."}, "muneca": {"n": "Curl de muñeca", "pos": "Sentado, antebrazos apoyados sobre los muslos, palmas arriba y muñecas fuera de las rodillas. Sujeta la barra al ancho de la cadera.", "mov": "Deja bajar las manos de forma controlada y súbelas flexionando solo las muñecas. Pausa arriba.", "res": "Respira de forma natural.", "mal": "Levantar los antebrazos de los muslos o usar mucho peso."}, "plancha": {"n": "Plancha", "pos": "Apoya antebrazos y puntas de los pies, codos bajo los hombros.", "mov": "Mantén el cuerpo en línea recta apretando glúteos y abdomen. Si no aguantas el tiempo, apoya las rodillas.", "res": "Respira lento y continuo.", "mal": "Hundir la cadera o subirla demasiado."}}, "days": [{"id": "lunes", "t": "Lunes", "tool": "Barra", "blocks": [["remo", "press", "cerrado"], ["curl", "inverso", "deadbug"]]}, {"id": "miercoles", "t": "Miércoles", "tool": "Mancuernas", "blocks": [["remodb", "floorpress", "supinacion"], ["martillo", "lateral", "twist"]]}, {"id": "viernes", "t": "Viernes", "tool": "Barra", "blocks": [["supino", "press", "cerrado"], ["veintiuno", "muneca", "plancha"]]}]},DAYS=D.days,EX=D.ex;
+const D={"ex": {"remo": {"n": "Remo inclinado", "pos": "De pie, pies al ancho de la cadera. Agarra la barra con las palmas hacia ti, manos un poco más abiertas que los hombros. Flexiona algo las rodillas y lleva la cadera atrás hasta que el torso quede cerca de 45°.", "mov": "Tira de la barra hacia el ombligo llevando los codos atrás. Junta las escápulas 1 segundo y baja en 2–3 segundos hasta estirar los brazos.", "res": "Suelta el aire al subir la barra y toma aire al bajar.", "mal": "Redondear la espalda o impulsarte levantando el torso."}, "press": {"n": "Press militar", "pos": "De pie, pies al ancho de la cadera. Barra apoyada a la altura de las clavículas, manos un poco más abiertas que los hombros, codos ligeramente por delante de la barra.", "mov": "Empuja en línea recta por delante de la cara: echa la cabeza un poco atrás para dejarla pasar y vuelve al frente. Termina con la barra sobre los hombros y baja despacio a las clavículas.", "res": "Toma aire abajo, aprieta el abdomen y suelta al pasar la frente.", "mal": "Arquear la zona lumbar o ayudarte con las piernas."}, "cerrado": {"n": "Press cerrado en suelo", "pos": "Acostado boca arriba, rodillas flexionadas y pies apoyados. Manos al ancho de los hombros. Para colocar la barra, apóyala en la cadera y ruédala hasta el pecho.", "mov": "Empuja hasta estirar los brazos. Baja en 2–3 segundos con los codos cerca del tronco, hasta que los brazos toquen el suelo, y vuelve a subir.", "res": "Toma aire al bajar y suéltalo al empujar.", "mal": "Juntar demasiado las manos (carga las muñecas) o rebotar los codos."}, "curl": {"n": "Curl de bíceps", "pos": "De pie, barra con las palmas hacia delante, manos al ancho de los hombros, codos pegados a los costados.", "mov": "Sube la barra doblando solo los codos, sin llevarlos adelante. Aprieta arriba 1 segundo y baja en 3 segundos hasta casi estirar.", "res": "Suelta el aire al subir.", "mal": "Balancear el tronco o doblar las muñecas."}, "inverso": {"n": "Curl inverso", "pos": "De pie, barra con las palmas hacia ti (hacia abajo al subir), manos al ancho de los hombros, codos a los costados.", "mov": "Sube doblando los codos con las muñecas rectas, en línea con el antebrazo. Baja despacio. Se siente en la parte de arriba del antebrazo.", "res": "Suelta el aire al subir.", "mal": "Dejar caer las muñecas. Si molesta, quita peso."}, "deadbug": {"n": "Dead bug", "pos": "Boca arriba, brazos estirados hacia el techo, caderas y rodillas a 90°. Pega la zona lumbar al suelo.", "mov": "Baja despacio un brazo hacia atrás y la pierna contraria hacia delante, sin tocar el suelo. Vuelve al centro y cambia de lado.", "res": "Suelta todo el aire mientras extiendes.", "mal": "Despegar la zona lumbar; si pasa, baja menos la pierna."}, "remodb": {"n": "Remo con mancuernas", "pos": "Rodillas algo flexionadas, cadera atrás, torso cerca de 45°, una mancuerna en cada mano con las palmas enfrentadas.", "mov": "Lleva las mancuernas hacia la cadera, con los codos pegados al cuerpo. Pausa 1 segundo y baja en 2–3 segundos.", "res": "Suelta el aire al tirar.", "mal": "Redondear la espalda o subir los hombros hacia las orejas."}, "floorpress": {"n": "Press en suelo", "pos": "Acostado, rodillas flexionadas. Para empezar, apoya las mancuernas en los muslos y recuéstate con ellas. Codos en el suelo, a unos 45° del tronco.", "mov": "Empuja hasta estirar los brazos sin chocar las mancuernas. Baja en 2–3 segundos hasta que el brazo toque el suelo.", "res": "Toma aire al bajar y suéltalo al empujar.", "mal": "Abrir los codos en cruz o golpearlos contra el suelo."}, "supinacion": {"n": "Curl con supinación", "pos": "De pie, mancuernas a los lados con las palmas mirando al cuerpo.", "mov": "Sube doblando los codos y gira las palmas hacia arriba durante la primera mitad. Aprieta arriba y baja despacio deshaciendo el giro.", "res": "Suelta el aire al subir.", "mal": "Separar los codos del cuerpo o balancearte."}, "martillo": {"n": "Curl martillo", "pos": "De pie, mancuernas a los lados, palmas enfrentadas, codos pegados al cuerpo.", "mov": "Sube sin girar las muñecas, como sosteniendo dos martillos. Baja en 3 segundos hasta casi estirar.", "res": "Suelta el aire al subir.", "mal": "Mover los codos hacia delante o usar impulso."}, "lateral": {"n": "Elevaciones laterales", "pos": "De pie, mancuernas a los lados, codos apenas flexionados, tronco firme.", "mov": "Sube los brazos hacia los lados hasta la altura de los hombros, guiando con los codos. Baja en 2–3 segundos.", "res": "Suelta el aire al subir.", "mal": "Pasar de la altura del hombro, encoger el cuello o lanzar el peso."}, "twist": {"n": "Giro ruso", "pos": "Sentado, rodillas flexionadas y talones en el suelo. Inclina el tronco atrás con la espalda recta y sostén una mancuerna con las dos manos frente al pecho.", "mov": "Gira el pecho hacia un lado llevando la mancuerna junto a la cadera, pasa por el centro y gira al otro. Cada lado cuenta como una repetición de ese lado.", "res": "Suelta el aire en cada giro y no lo retengas.", "mal": "Encorvar la espalda o mover solo los brazos."}, "supino": {"n": "Remo supino", "pos": "Como el remo inclinado, pero con las palmas hacia delante y las manos al ancho de los hombros.", "mov": "Tira hacia el ombligo con los codos pegados al cuerpo. Pausa 1 segundo y baja despacio.", "res": "Suelta el aire al tirar.", "mal": "Redondear la espalda. Si molestan las muñecas, abre un poco el agarre."}, "veintiuno": {"n": "Curl por tramos", "pos": "De pie, como el curl de bíceps, con los codos a los costados.", "mov": "Haz primero repeticiones desde abajo hasta la mitad, luego desde la mitad hasta arriba y al final completas, sin soltar la barra.", "res": "Respira en cada repetición, sin retener el aire.", "mal": "Balancearte al final por cansancio; si pasa, para ahí."}, "muneca": {"n": "Curl de muñeca", "pos": "Sentado, antebrazos apoyados sobre los muslos, palmas arriba y muñecas fuera de las rodillas. Sujeta la barra al ancho de la cadera.", "mov": "Deja bajar las manos de forma controlada y súbelas flexionando solo las muñecas. Pausa arriba.", "res": "Respira de forma natural.", "mal": "Levantar los antebrazos de los muslos o usar mucho peso."}, "plancha": {"n": "Plancha", "pos": "Apoya antebrazos y puntas de los pies, codos bajo los hombros.", "mov": "Mantén el cuerpo en línea recta apretando glúteos y abdomen. Si no aguantas el tiempo, apoya las rodillas.", "res": "Respira lento y continuo.", "mal": "Hundir la cadera o subirla demasiado."}}, "routines": [{"tool": "Barra", "blocks": [["remo", "press", "cerrado"], ["curl", "inverso", "deadbug"]], "str": ["pecho", "triceps", "antebrazo", "espalda"]}, {"tool": "Mancuernas", "blocks": [["remodb", "floorpress", "supinacion"], ["martillo", "lateral", "twist"]], "str": ["pecho", "hombro", "antebrazo", "espalda"]}, {"tool": "Barra", "blocks": [["supino", "press", "cerrado"], ["veintiuno", "muneca", "plancha"]], "str": ["biceps", "triceps", "antebrazo", "espalda"]}], "str": {"pecho": ["Pecho", "Apoya el antebrazo en el marco de una puerta, codo a la altura del hombro, y gira el cuerpo hacia el lado contrario. Mitad del tiempo por lado."], "biceps": ["Bíceps", "Brazo estirado hacia atrás con la palma en la pared y el pulgar hacia arriba; gira el tronco alejándote. Mitad por lado."], "triceps": ["Tríceps", "Lleva una mano a la espalda por encima de la cabeza y empuja suave el codo con la otra. Mitad por lado."], "hombro": ["Hombro posterior", "Cruza un brazo frente al pecho y acércalo con el otro, sin subir el hombro. Mitad por lado."], "antebrazo": ["Antebrazo", "Brazo al frente; con la otra mano lleva los dedos hacia ti, primero palma arriba y luego palma abajo. Cambia de brazo a la mitad."], "espalda": ["Espalda y dorsales", "De rodillas, siéntate sobre los talones y estira los brazos al frente en el suelo. Respira lento."]}},EX=D.ex;
 const $=id=>document.getElementById(id), fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const monday=d=>{const m=new Date(d.getFullYear(),d.getMonth(),d.getDate());m.setDate(m.getDate()-(m.getDay()+6)%7);return m};
+const WD=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],wd=()=>(new Date().getDay()+6)%7;
 const all="2+2+1,5+1,5+1,25+1,25";
 const LEVELS=[
- {n:"Nivel 1",warm:50,rounds:3,work:30,rest:15,cool:30,info:"Semanas 1 a 3 · 20 min · 3 series, 30 s de trabajo y 15 s de descanso, con estiramientos al final.",
-  Barra:["1,25","1,25"],Mancuernas:["2","1,25"],reps:"8–10",wrist:"10–12",side:"4–5",twist:"6–8",tramos:""},
- {n:"Nivel 2",warm:40,rounds:4,work:28,rest:12,cool:0,info:"Semanas 4 a 6 · 20 min · 4 series, 28 s de trabajo y 12 s de descanso.",
-  Barra:["2+1,5+1,25","2+1,25"],Mancuernas:["2+1,5","1,25"],reps:"8–10",wrist:"10–12",side:"5–6",twist:"8–10",tramos:"3+3+3"},
- {n:"Nivel 3",warm:40,rounds:4,work:30,rest:10,cool:0,info:"Desde la semana 7 · 20 min · 4 series, 30 s de trabajo y 10 s de descanso, con más peso.",
-  Barra:[all,"2+1,5+1,25"],Mancuernas:["2+1,5+1,25","2"],reps:"10–12",wrist:"12–15",side:"6–7",twist:"10–12",tramos:"3+3+3"}];
-let level=LEVELS[0],day=DAYS[0],steps=[],total=0,elapsed=0,startedAt=null,idx=-1,audio=null,lock=null,lastBeep=null;
-const keys=d=>d.blocks.map(b=>b.map(k=>k==="veintiuno"&&level===LEVELS[0]?"curl":k));
-const STRETCH=[["Pecho y bíceps","Apoya la palma en una pared con el brazo estirado y gira el cuerpo hacia el lado contrario. Mitad del tiempo por lado."],
- ["Tríceps","Lleva una mano a la espalda por encima de la cabeza y empuja suave el codo con la otra. Mitad por lado."],
- ["Antebrazo","Brazo estirado al frente; con la otra mano lleva los dedos hacia ti, palma arriba y luego abajo."],
- ["Espalda","De rodillas, siéntate sobre los talones y estira los brazos al frente en el suelo."]];
+ {n:"Nivel 1",work:30,rest:15,max:4,Barra:["1,25","1,25"],Mancuernas:["2","1,25"],reps:"8–10",wrist:"10–12",side:"4–5",twist:"6–8",tramos:""},
+ {n:"Nivel 2",work:28,rest:12,max:5,Barra:["2+1,5+1,25","2+1,25"],Mancuernas:["2+1,5","1,25"],reps:"8–10",wrist:"10–12",side:"5–6",twist:"8–10",tramos:"3+3+3"},
+ {n:"Nivel 3",work:30,rest:10,max:5,Barra:[all,"2+1,5+1,25"],Mancuernas:["2+1,5+1,25","2"],reps:"10–12",wrist:"12–15",side:"6–7",twist:"10–12",tramos:"3+3+3"}];
+let plans=load("planes",{}),history=load("historial",[]),level=LEVELS[load("nivel",0)]||LEVELS[0];
+let weekKey=iso(monday(new Date())),plan=plans[weekKey],draft,sel=0;
+let steps=[],total=0,elapsed=0,startedAt=null,idx=-1,audio=null,lock=null,lastBeep=null,active=0,lastTick=null,saved=false,rounds=3;
+const lastPlan=()=>plans[Object.keys(plans).sort().pop()];
+const current=()=>plan||lastPlan()||{mins:20,days:[0,2,4]};
+/* rutina: las 3 se alternan según el orden de los días elegidos */
+const routine=i=>D.routines[i%3];
+const keys=r=>r.blocks.map(b=>b.map(k=>k==="veintiuno"&&level===LEVELS[0]?"curl":k));
 const loadText=(tool,i)=>(tool==="Barra"?"Barra, por cada lado: ":"Cada mancuerna, por lado: ")+level[tool][i]+" kg.";
+/* reparte los minutos: series enteras y el resto entre calentamiento y estiramiento */
+function timing(mins){
+  const T=mins*60,slot=6*(level.work+level.rest);
+  const n=Math.max(1,Math.min(level.max,Math.floor((T-120-210)/slot)));
+  const rem=T-120-n*slot;let s=Math.max(30,Math.round(rem/8));while((rem-4*s)%3)s++;
+  return {rounds:n,warm:(rem-4*s)/3,cool:s};
+}
 function dose(k){
-  const n=level.rounds+" series × ";
+  const n=rounds+" series × ";
   if(k==="plancha")return n+level.work+" segundos";
   if(k==="deadbug")return n+level.side+" repeticiones por lado";
   if(k==="twist")return n+level.twist+" repeticiones por lado";
@@ -43,63 +65,108 @@ function dose(k){
   return n+(k==="muneca"?level.wrist:level.reps)+" repeticiones";
 }
 const how=k=>{const e=EX[k];return "<dt>Posición inicial</dt><dd>"+e.pos+"</dd><dt>Movimiento</dt><dd>"+e.mov+"</dd><dt>Respiración</dt><dd>"+e.res+"</dd><dt>Evita</dt><dd>"+e.mal+"</dd>"};
-function build(d){
+function build(r,mins){
+  const t=timing(mins);rounds=t.rounds;
   const s=[],add=(dur,phase,k,load,work,note)=>s.push({dur,phase,k,load,work,note});
-  const b=keys(d),empty=d.tool==="Barra"?"Calienta con la barra sin discos.":"Calienta con los mangos sin discos.";
-  b[0].forEach(k=>add(level.warm,"Calentamiento",k,empty,true));
+  const b=keys(r),empty=r.tool==="Barra"?"Calienta con la barra sin discos.":"Calienta con los mangos sin discos.";
+  b[0].forEach(k=>add(t.warm,"Calentamiento",k,empty,true));
   b.forEach((ex,i)=>{
-    add(60,i?"Descanso y cambio de discos":"Prepara los discos",ex[0],loadText(d.tool,i),false);
-    for(let r=1;r<=level.rounds;r++)ex.forEach((k,j)=>{
-      add(level.work,"Trabajo · serie "+r+"/"+level.rounds+" · parte "+(i+1)+"/2",k,loadText(d.tool,i),true);
-      const end=j===2&&r===level.rounds;
-      add(level.rest,"Descanso",end?k:ex[(j+1)%3],loadText(d.tool,i),false,end?"Fin de la parte "+(i+1):"");
+    add(60,i?"Cambio de discos":"Prepara los discos",ex[0],loadText(r.tool,i),false);
+    for(let q=1;q<=rounds;q++)ex.forEach((k,j)=>{
+      add(level.work,"Trabajo · serie "+q+"/"+rounds+" · parte "+(i+1)+"/2",k,loadText(r.tool,i),true);
+      const end=j===2&&q===rounds;
+      add(level.rest,"Descanso",end?k:ex[(j+1)%3],loadText(r.tool,i),false,end?"Fin de la parte "+(i+1):"");
     });
   });
-  if(level.cool)STRETCH.forEach(x=>add(level.cool,"Estiramiento",null,"Sin peso.",false,x));
-  let t=0;s.forEach(x=>{x.start=t;t+=x.dur});total=t;return s;
+  r.str.forEach(k=>add(t.cool,"Estiramiento",null,"Sin peso.",false,[...D.str[k],"st_"+k]));
+  let a=0;s.forEach(x=>{x.start=a;a+=x.dur});total=a;return s;
 }
 function beep(f,len){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+len)}
 const now=()=>startedAt===null?elapsed:Math.min(total,elapsed+(Date.now()-startedAt)/1000);
+function record(){
+  if(saved)return "Ya estaba registrada.";
+  if(active<total*.7)return "No se registra: corriste menos del 70 % del tiempo.";
+  const list=keys(routine(sel)).flat();
+  const reps=list.reduce((a,k)=>a+(k==="plancha"?0:parseInt(dose(k).split("× ")[1])*(k==="deadbug"||k==="twist"?2:1))*rounds,0);
+  const e={date:iso(new Date()),r:sel%3,tool:routine(sel).tool,level:level.n,min:Math.round(total/60),sets:rounds*6,reps};
+  history=load("historial",history).filter(h=>!(h.date===e.date&&h.r===e.r));history.push(e);saved=true;
+  return store("historial",history)?"Día registrado en Estadísticas.":"No se pudo guardar en este navegador.";
+}
 function draw(){
   const t=now();let i=steps.findIndex(x=>t<x.start+x.dur);const done=i<0;if(done)i=steps.length-1;
+  if(startedAt!==null){const n=Date.now();if(lastTick)active+=(n-lastTick)/1000;lastTick=n}
   const x=steps[i],left=done?0:Math.ceil(x.start+x.dur-t);
   if(i!==idx){ if(idx>=0&&startedAt!==null)beep(x.work?880:440,.4); idx=i;
     const e=x.k&&EX[x.k];
-    $("name").textContent=e?x.note||(x.work?"":"Sigue: ")+e.n:x.note[0];$("dose").textContent=e?dose(x.k):x.note[1];$("load").textContent=x.load;
-    $("gif").hidden=!e;if(e){$("gif").src=x.k+".gif";$("gif").alt=e.n}$("how").innerHTML=e?how(x.k):"";
+    $("name").textContent=e?x.note||(x.work?"":"Sigue: ")+e.n:x.note[0];$("dose").textContent=e?dose(x.k):"Estiramiento suave, sin rebotes";$("load").textContent=x.load;
+    $("gif").src=(e?x.k:x.note[2])+".gif";$("gif").alt=e?e.n:"Estiramiento de "+x.note[0];$("how").innerHTML=e?how(x.k):"<dd>"+x.note[1]+"</dd>";
     const n=steps.slice(i+1).find(y=>y.work);$("after").textContent=n&&x.work?"Después: "+EX[n.k].n:""; }
   if(startedAt!==null&&left>0&&left<=3&&lastBeep!==i+":"+left){lastBeep=i+":"+left;beep(660,.12)}
   $("phase").textContent=done?"Rutina completada":x.phase;$("phase").className=x.work&&!done?"work":"";
   $("left").textContent=fmt(left);$("total").textContent=fmt(Math.floor(t))+" de "+fmt(total);$("bar").value=t;
-  if(done&&startedAt!==null){pause();beep(990,1)}
+  if(done&&startedAt!==null){pause();beep(990,1);$("after").textContent=record()}
 }
 async function awake(){try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
-function pause(){elapsed=now();startedAt=null;$("go").textContent=elapsed>=total?"Terminado":"Continuar";try{lock&&lock.release()}catch(e){}}
+function pause(){elapsed=now();startedAt=null;lastTick=null;$("go").textContent=total&&elapsed>=total?"Terminado":"Continuar";try{lock&&lock.release()}catch(e){}}
 $("go").onclick=()=>{if(startedAt!==null){pause();return}if(elapsed>=total)return;
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
-  startedAt=Date.now();$("go").textContent="Pausa";awake();draw()};
+  startedAt=lastTick=Date.now();$("go").textContent="Pausa";awake();draw()};
 function jump(t){const run=startedAt!==null;elapsed=Math.max(0,Math.min(total,t));startedAt=run?Date.now():null;idx=-1;draw()}
 $("next").onclick=()=>{const x=steps[idx];jump(x.start+x.dur)};
 $("prev").onclick=()=>{const t=now(),x=steps[idx];jump(t-x.start>3||!idx?x.start:steps[idx-1].start)};
-function reset(){startedAt=null;elapsed=0;idx=-1;$("go").textContent="Iniciar";draw()}
+function reset(){startedAt=null;lastTick=null;elapsed=0;active=0;saved=false;idx=-1;$("go").textContent="Iniciar";draw()}
 $("reset").onclick=()=>{const r=$("reset"),clear=()=>{delete r.dataset.sure;r.textContent="Reiniciar"};
   if(r.dataset.sure||!now()){clear();reset()}else{r.dataset.sure=1;r.textContent="¿Seguro?";setTimeout(clear,3000)}};
-function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function show(){
-  pause();steps=build(day);$("bar").max=total;reset();$("info").textContent=level.info;
+  pause();const p=current(),r=routine(sel);steps=build(r,p.mins);$("bar").max=total;reset();
+  $("info").textContent=rounds+" series · "+level.work+" s de trabajo y "+level.rest+" s de descanso · "+p.mins+" min en total.";
   [...$("levels").children].forEach((b,i)=>b.setAttribute("aria-pressed",LEVELS[i]===level));
-  [...$("days").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===day.id));
-  const bar=day.tool==="Barra";
-  $("tools").innerHTML="<b>Hoy usas: "+(bar?"solo la barra":"solo las 2 mancuernas")+"</b><p>"+(bar?"Barra, 2 collarines y discos.":"2 mangos, 4 collarines y discos.")+" Una colchoneta ayuda.</p><p>Parte 1: "+loadText(day.tool,0)+"</p><p>Parte 2: "+loadText(day.tool,1)+"</p>";
-  $("list").innerHTML=keys(day).flat().map(k=>"<details><summary>"+EX[k].n+"<br><small>"+dose(k)+'</small></summary><img loading="lazy" src="'+k+'.gif" alt="'+EX[k].n+'"><dl>'+how(k)+"</dl></details>").join("");
+  $("days").innerHTML="";p.days.forEach((d,i)=>{const b=document.createElement("button");b.innerHTML=WD[d]+"<br><small>"+routine(i).tool+"</small>";b.setAttribute("aria-pressed",i===sel);b.onclick=()=>{if(i!==sel){sel=i;show()}};$("days").append(b)});
+  const n=p.days.find(d=>d>wd());
+  $("today").textContent=p.days.includes(wd())?"Hoy toca entrenar.":"Hoy es día de descanso. Próximo: "+(n===undefined?"la otra semana.":WD[n]+".");
+  const bar=r.tool==="Barra";
+  $("tools").innerHTML="<b>Hoy usas: "+(bar?"solo la barra":"solo las 2 mancuernas")+"</b><p>"+(bar?"Barra, 2 collarines, discos":"2 mangos, 4 collarines, discos")+", <b>guantes</b> y colchoneta.</p><p>Parte 1: "+loadText(r.tool,0)+"</p><p>Parte 2: "+loadText(r.tool,1)+"</p>";
+  $("list").innerHTML=keys(r).flat().map(k=>"<details><summary>"+EX[k].n+"<br><small>"+dose(k)+'</small></summary><img loading="lazy" src="'+k+'.gif" alt="'+EX[k].n+'"><dl>'+how(k)+"</dl></details>").join("");
+  $("stretch").innerHTML=r.str.map(k=>"<details><summary>"+D.str[k][0]+"<br><small>"+timing(p.mins).cool+" segundos</small></summary><img loading='lazy' src='st_"+k+".gif' alt='Estiramiento'><p>"+D.str[k][1]+"</p></details>").join("");
 }
-LEVELS.forEach((l,i)=>{const b=document.createElement("button");b.textContent=l.n;b.onclick=()=>{if(l!==level){level=l;save("nivel",i);show()}};$("levels").append(b)});
-DAYS.forEach(d=>{const b=document.createElement("button");b.dataset.id=d.id;b.innerHTML=d.t+"<br><small>"+d.tool+"</small>";b.onclick=()=>{if(d!==day){day=d;save("dia",d.id);show()}};$("days").append(b)});
-level=LEVELS[read("nivel")]||LEVELS[0];
-const today={1:"lunes",3:"miercoles",5:"viernes"}[new Date().getDay()];
-day=DAYS.find(d=>d.id===(today||read("dia")))||DAYS[0];show();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&startedAt!==null){awake();draw()}});
+/* plan semanal */
+function planUI(editing){
+  draft=JSON.parse(JSON.stringify(current()));
+  $("form").hidden=!editing;$("edit").hidden=editing;
+  const m=monday(new Date());
+  $("planTitle").textContent=plan?"Semana del "+m.getDate()+"/"+(m.getMonth()+1)+": "+plan.mins+" min · "+plan.days.map(d=>WD[d]).join(", "):"Nueva semana: define tu plan";
+  $("mins").innerHTML=[15,20,25,30].map(v=>"<option"+(v===draft.mins?" selected":"")+">"+v+"</option>").join("");
+  chips();
+}
+function chips(){
+  $("week").innerHTML="";WD.forEach((n,d)=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",draft.days.includes(d));
+    b.onclick=()=>{draft.days=draft.days.includes(d)?draft.days.filter(x=>x!==d):[...draft.days,d].sort();chips()};$("week").append(b)});
+  const s=draft.days,run=s.some((d,i)=>s[i+2]===d+2);
+  $("warn").textContent=!s.length?"Elige al menos un día.":s.length>4?"Más de 4 días deja poca recuperación para brazos.":run?"Tres días seguidos: intenta dejar un descanso en medio.":"";
+  $("save").disabled=!s.length;
+}
+function pickToday(){const p=current(),i=p.days.indexOf(wd()),n=p.days.findIndex(d=>d>wd());sel=i>=0?i:n>=0?n:0}
+$("save").onclick=()=>{draft.mins=+$("mins").value;plan=draft;plans=load("planes",plans);plans[weekKey]=plan;store("planes",plans);pickToday();planUI(false);show()};
+$("edit").onclick=()=>planUI(true);
+/* estadísticas */
+function statsUI(){
+  history=load("historial",history);plans=load("planes",plans);
+  const inWeek=k=>history.filter(h=>iso(monday(new Date(h.date+"T12:00")))===k),p=current();
+  let streak=0;const d=monday(new Date());
+  for(let i=0;i<104;i++){const k=iso(d),q=plans[k];if(q&&new Set(inWeek(k).map(h=>h.date)).size>=q.days.length)streak++;else if(i)break;d.setDate(d.getDate()-7)}
+  const weeks=[...Array(6)].map((_,i)=>{const m=monday(new Date());m.setDate(m.getDate()-7*(5-i));return [m,inWeek(iso(m)).reduce((a,h)=>a+h.min,0)]});
+  const top=Math.max(1,...weeks.map(w=>w[1])),sum=f=>history.reduce((a,h)=>a+h[f],0);
+  $("stats").innerHTML='<div class="box"><p><b>Esta semana:</b> '+new Set(inWeek(weekKey).map(h=>h.date)).size+" de "+p.days.length+" días</p><p><b>Semanas seguidas cumplidas:</b> "+streak+"</p><p><b>Total:</b> "+history.length+" sesiones · "+sum("min")+" min · "+sum("sets")+" series</p></div><h3>Minutos por semana</h3>"+
+   weeks.map(([m,v])=>'<div class="week"><span style="width:42px">'+m.getDate()+"/"+(m.getMonth()+1)+'</span><i style="width:'+Math.round(v/top*65)+'%"></i><span>'+v+"</span></div>").join("")+
+   "<h3>Días cumplidos</h3>"+(history.length?'<table><tr><th>Fecha</th><th>Equipo</th><th>Nivel</th><th>Min</th><th>Series</th><th>Reps*</th></tr>'+[...history].sort((a,b)=>b.date.localeCompare(a.date)).map(h=>"<tr><td>"+h.date.slice(8)+"/"+h.date.slice(5,7)+"</td><td>"+(h.tool==="Barra"?"Barra":"Manc.")+"</td><td>"+h.level.slice(-1)+"</td><td>"+h.min+"</td><td>"+h.sets+"</td><td>"+h.reps+"</td></tr>").join("")+"</table><p><small>*Repeticiones meta mínimas, no medidas.</small></p>":"<p>Aún no hay días registrados. Se guardan al terminar una rutina.</p>");
+}
+function tab(s){$("train").hidden=s;$("stats").hidden=!s;$("t1").setAttribute("aria-pressed",!s);$("t2").setAttribute("aria-pressed",s);if(s)statsUI()}
+$("t1").onclick=()=>tab(false);$("t2").onclick=()=>tab(true);
+LEVELS.forEach((l,i)=>{const b=document.createElement("button");b.textContent=l.n;b.onclick=()=>{if(l!==level){level=l;store("nivel",i);show()}};$("levels").append(b)});
+tab(false);pickToday();planUI(!plan);show();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;
+  if(iso(monday(new Date()))!==weekKey&&startedAt===null){location.reload();return}
+  if(startedAt!==null){awake();draw()}});
 setInterval(draw,200);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(console.error);
 </script></body></html>
