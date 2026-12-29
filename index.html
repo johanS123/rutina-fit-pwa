@@ -38,8 +38,8 @@ const WD=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],wd=()=>(new Date().getDay
 const all="2+2+1,5+1,5+1,25+1,25";
 const LEVELS=[
  {n:"Nivel 1",work:30,rest:15,max:4,Barra:["1,25","1,25"],Mancuernas:["2","1,25"],reps:"8–10",wrist:"10–12",side:"4–5",twist:"6–8",tramos:""},
- {n:"Nivel 2",work:28,rest:12,max:5,Barra:["2+1,5+1,25","2+1,25"],Mancuernas:["2+1,5","1,25"],reps:"8–10",wrist:"10–12",side:"5–6",twist:"8–10",tramos:"3+3+3"},
- {n:"Nivel 3",work:30,rest:10,max:5,Barra:[all,"2+1,5+1,25"],Mancuernas:["2+1,5+1,25","2"],reps:"10–12",wrist:"12–15",side:"6–7",twist:"10–12",tramos:"3+3+3"}];
+ {n:"Nivel 2",work:28,rest:15,max:5,Barra:["2+1,5+1,25","2+1,25"],Mancuernas:["2+1,5","1,25"],reps:"8–10",wrist:"10–12",side:"5–6",twist:"8–10",tramos:"3+3+3"},
+ {n:"Nivel 3",work:30,rest:15,max:5,Barra:[all,"2+1,5+1,25"],Mancuernas:["2+1,5+1,25","2"],reps:"10–12",wrist:"12–15",side:"6–7",twist:"10–12",tramos:"3+3+3"}];
 let plans=load("planes",{}),history=load("historial",[]),level=LEVELS[load("nivel",0)]||LEVELS[0];
 let weekKey=iso(monday(new Date())),plan=plans[weekKey],draft,sel=0;
 let steps=[],total=0,elapsed=0,startedAt=null,idx=-1,audio=null,lock=null,lastBeep=null,active=0,lastTick=null,saved=false,rounds=3;
@@ -52,8 +52,8 @@ const loadText=(tool,i)=>(tool==="Barra"?"Barra, por cada lado: ":"Cada mancuern
 /* reparte los minutos: series enteras y el resto entre calentamiento y estiramiento */
 function timing(mins){
   const T=mins*60,slot=6*(level.work+level.rest);
-  const n=Math.max(1,Math.min(level.max,Math.floor((T-120-210)/slot)));
-  const rem=T-120-n*slot;let s=Math.max(30,Math.round(rem/8));while((rem-4*s)%3)s++;
+  const n=Math.max(1,Math.min(level.max,Math.floor((T-60-210)/slot)));
+  const rem=T-60-n*slot;let s=Math.max(30,Math.round(rem/8));while((rem-4*s)%3)s++;
   return {rounds:n,warm:(rem-4*s)/3,cool:s};
 }
 function dose(k){
@@ -71,11 +71,11 @@ function build(r,mins){
   const b=keys(r),empty=r.tool==="Barra"?"Calienta con la barra sin discos.":"Calienta con los mangos sin discos.";
   b[0].forEach(k=>add(t.warm,"Calentamiento",k,empty,true));
   b.forEach((ex,i)=>{
-    add(60,i?"Cambio de discos":"Prepara los discos",ex[0],loadText(r.tool,i),false);
+    if(!i)add(60,"Prepara los discos",ex[0],loadText(r.tool,i),false);
     for(let q=1;q<=rounds;q++)ex.forEach((k,j)=>{
       add(level.work,"Trabajo · serie "+q+"/"+rounds+" · parte "+(i+1)+"/2",k,loadText(r.tool,i),true);
       const end=j===2&&q===rounds;
-      add(level.rest,"Descanso",end?k:ex[(j+1)%3],loadText(r.tool,i),false,end?"Fin de la parte "+(i+1):"");
+      add(level.rest,"Descanso",end?k:ex[(j+1)%3],loadText(r.tool,i),false,end?(i?"Fin de la parte 2":"Fin de la parte 1: cambia los discos para la parte 2"):"");
     });
   });
   r.str.forEach(k=>add(t.cool,"Estiramiento",null,"Sin peso.",false,[...D.str[k],"st_"+k]));
