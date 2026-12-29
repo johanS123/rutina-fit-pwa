@@ -37,9 +37,9 @@ const monday=d=>{const m=new Date(d.getFullYear(),d.getMonth(),d.getDate());m.se
 const WD=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],wd=()=>(new Date().getDay()+6)%7;
 const all="2+2+1,5+1,5+1,25+1,25";
 const LEVELS=[
- {n:"Nivel 1",work:30,rest:15,max:4,Barra:["1,25","1,25"],Mancuernas:["2","1,25"],reps:"8–10",wrist:"10–12",side:"4–5",twist:"6–8",tramos:""},
- {n:"Nivel 2",work:28,rest:15,max:5,Barra:["2+1,5+1,25","2+1,25"],Mancuernas:["2+1,5","1,25"],reps:"8–10",wrist:"10–12",side:"5–6",twist:"8–10",tramos:"3+3+3"},
- {n:"Nivel 3",work:30,rest:15,max:5,Barra:[all,"2+1,5+1,25"],Mancuernas:["2+1,5+1,25","2"],reps:"10–12",wrist:"12–15",side:"6–7",twist:"10–12",tramos:"3+3+3"}];
+ {n:"Nivel 1",work:30,rest:15,max:4,Barra:["1,5","1,5"],Mancuernas:["2","1,5"],reps:10,wrist:10,side:4,twist:6,tramos:""},
+ {n:"Nivel 2",work:28,rest:15,max:5,Barra:["2+1,5+1,25","2+1,25"],Mancuernas:["2+1,5","2"],reps:10,wrist:10,side:5,twist:8,tramos:"3+3+3"},
+ {n:"Nivel 3",work:30,rest:15,max:5,Barra:[all,"2+1,5+1,25"],Mancuernas:["2+1,5+1,25","2+1,5"],reps:10,wrist:10,side:6,twist:10,tramos:"3+3+3"}];
 let plans=load("planes",{}),history=load("historial",[]),level=LEVELS[load("nivel",0)]||LEVELS[0];
 let weekKey=iso(monday(new Date())),plan=plans[weekKey],draft,sel=0;
 let steps=[],total=0,elapsed=0,startedAt=null,idx=-1,audio=null,lock=null,lastBeep=null,active=0,lastTick=null,saved=false,rounds=3;
@@ -52,30 +52,30 @@ const loadText=(tool,i)=>(tool==="Barra"?"Barra, por cada lado: ":"Cada mancuern
 /* reparte los minutos: series enteras y el resto entre calentamiento y estiramiento */
 function timing(mins){
   const T=mins*60,slot=6*(level.work+level.rest);
-  const n=Math.max(1,Math.min(level.max,Math.floor((T-60-210)/slot)));
-  const rem=T-60-n*slot;let s=Math.max(30,Math.round(rem/8));while((rem-4*s)%3)s++;
+  const n=Math.max(1,Math.min(level.max,Math.floor((T-210)/slot)));
+  const rem=T-n*slot;let s=Math.max(30,Math.round(rem/8));while((rem-4*s)%3)s++;
   return {rounds:n,warm:(rem-4*s)/3,cool:s};
 }
-function dose(k){
-  const n=rounds+" series × ";
-  if(k==="plancha")return n+level.work+" segundos";
-  if(k==="deadbug")return n+level.side+" repeticiones por lado";
-  if(k==="twist")return n+level.twist+" repeticiones por lado";
-  if(k==="veintiuno")return n+"9 repeticiones ("+level.tramos+")";
-  return n+(k==="muneca"?level.wrist:level.reps)+" repeticiones";
+const start=k=>k==="muneca"?level.wrist:k==="deadbug"?level.side:k==="twist"?level.twist:level.reps;
+const repsOf=(k,q)=>start(k)+q-1;
+function dose(k,q){
+  const per=k==="deadbug"||k==="twist"?" por lado":"";
+  if(k==="plancha")return rounds+" series × "+level.work+" segundos";
+  if(k==="veintiuno")return rounds+" series × 9 repeticiones ("+level.tramos+")";
+  if(q)return "Serie "+q+" de "+rounds+": "+repsOf(k,q)+" repeticiones"+per;
+  return rounds+" series: "+[...Array(rounds)].map((_,i)=>repsOf(k,i+1)).join(" · ")+" repeticiones"+per;
 }
 const how=k=>{const e=EX[k];return "<dt>Posición inicial</dt><dd>"+e.pos+"</dd><dt>Movimiento</dt><dd>"+e.mov+"</dd><dt>Respiración</dt><dd>"+e.res+"</dd><dt>Evita</dt><dd>"+e.mal+"</dd>"};
 function build(r,mins){
   const t=timing(mins);rounds=t.rounds;
-  const s=[],add=(dur,phase,k,load,work,note)=>s.push({dur,phase,k,load,work,note});
+  const s=[],add=(dur,phase,k,load,work,note,q)=>s.push({dur,phase,k,load,work,note,q});
   const b=keys(r),empty=r.tool==="Barra"?"Calienta con la barra sin discos.":"Calienta con los mangos sin discos.";
   b[0].forEach(k=>add(t.warm,"Calentamiento",k,empty,true));
   b.forEach((ex,i)=>{
-    if(!i)add(60,"Prepara los discos",ex[0],loadText(r.tool,i),false);
     for(let q=1;q<=rounds;q++)ex.forEach((k,j)=>{
-      add(level.work,"Trabajo · serie "+q+"/"+rounds+" · parte "+(i+1)+"/2",k,loadText(r.tool,i),true);
+      add(level.work,"Trabajo · serie "+q+"/"+rounds+" · parte "+(i+1)+"/2",k,loadText(r.tool,i),true,undefined,q);
       const end=j===2&&q===rounds;
-      add(level.rest,"Descanso",end?k:ex[(j+1)%3],loadText(r.tool,i),false,end?(i?"Fin de la parte 2":"Fin de la parte 1: cambia los discos para la parte 2"):"");
+      add(level.rest,"Descanso",end?k:ex[(j+1)%3],loadText(r.tool,i),false,end?(i?"Fin de la parte 2":"Fin de la parte 1: cambia los discos para la parte 2"):"",end?q:(j===2?q+1:q));
     });
   });
   r.str.forEach(k=>add(t.cool,"Estiramiento",null,"Sin peso.",false,[...D.str[k],"st_"+k]));
@@ -87,7 +87,8 @@ function record(){
   if(saved)return "Ya estaba registrada.";
   if(active<total*.7)return "No se registra: corriste menos del 70 % del tiempo.";
   const list=keys(routine(sel)).flat();
-  const reps=list.reduce((a,k)=>a+(k==="plancha"?0:parseInt(dose(k).split("× ")[1])*(k==="deadbug"||k==="twist"?2:1))*rounds,0);
+  const sum=k=>[...Array(rounds)].reduce((b,_,i)=>b+(k==="veintiuno"?9:repsOf(k,i+1)),0)*(k==="deadbug"||k==="twist"?2:1);
+  const reps=list.reduce((a,k)=>a+(k==="plancha"?0:sum(k)),0);
   const e={date:iso(new Date()),r:sel%3,tool:routine(sel).tool,level:level.n,min:Math.round(total/60),sets:rounds*6,reps};
   history=load("historial",history).filter(h=>!(h.date===e.date&&h.r===e.r));history.push(e);saved=true;
   return store("historial",history)?"Día registrado en Estadísticas.":"No se pudo guardar en este navegador.";
@@ -98,7 +99,7 @@ function draw(){
   const x=steps[i],left=done?0:Math.ceil(x.start+x.dur-t);
   if(i!==idx){ if(idx>=0&&startedAt!==null)beep(x.work?880:440,.4); idx=i;
     const e=x.k&&EX[x.k];
-    $("name").textContent=e?x.note||(x.work?"":"Sigue: ")+e.n:x.note[0];$("dose").textContent=e?dose(x.k):"Estiramiento suave, sin rebotes";$("load").textContent=x.load;
+    $("name").textContent=e?x.note||(x.work?"":"Sigue: ")+e.n:x.note[0];$("dose").textContent=e?dose(x.k,x.q):"Estiramiento suave, sin rebotes";$("load").textContent=x.load;
     $("gif").src=(e?x.k:x.note[2])+".gif";$("gif").alt=e?e.n:"Estiramiento de "+x.note[0];$("how").innerHTML=e?how(x.k):"<dd>"+x.note[1]+"</dd>";
     const n=steps.slice(i+1).find(y=>y.work);$("after").textContent=n&&x.work?"Después: "+EX[n.k].n:""; }
   if(startedAt!==null&&left>0&&left<=3&&lastBeep!==i+":"+left){lastBeep=i+":"+left;beep(660,.12)}
